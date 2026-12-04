@@ -1,0 +1,105 @@
+{
+  "name": "@webship.co/workspace-express",
+  "version": "1.0.0",
+  "description": "Express for Webship Workspace: the builder (`cmd-express-project.sh`) in every sites folder, which makes an Express app (the step pack's demo app at Express 5.3.0 or 4.22.3, or an app from its repository) and serves it with Node.js in Node 24's official image pinned by digest, in production mode, its packages installed in the app's folder (DDEV by default, or Docker Compose, Podman or Kubernetes with --runtime). The demo's accounts registered through its own form, the Express step pack wired into the testing setup of such an app, and its AI items in their folders: two agents, a skill, a command and two prompts for building and testing Express apps.",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "license": "ISC",
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webship/workspace-express.git"
+  },
+  "files": [
+    "dist/src",
+    "ai",
+    "commands",
+    "features",
+    "scripts",
+    "testing",
+    "README.md",
+    "demo"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "workspacePlugin": {
+    "name": "express",
+    "label": "Express",
+    "needs": [
+      [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "ai-agents",
+      "ai-skills",
+      "ai-commands",
+      "ai-prompts"
+    ],
+    "commands": {
+      "types": [
+        "sites"
+      ],
+      "workspaces": [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "files": [
+        "commands/cmd-express-project.sh"
+      ]
+    },
+    "scripts": {
+      "functions": [
+        "scripts/functions/fun-express.sh"
+      ],
+      "args": [
+        "scripts/args/arg-express.sh"
+      ],
+      "machine": [
+        "scripts/docker-compose.express.yaml",
+        "testing/site.feature",
+        "demo/app.js",
+        "demo/public/app.css"
+      ]
+    },
+    "ai": {
+      "agents": [
+        "ai/agents/express-builder.md",
+        "ai/agents/express-tester.md"
+      ],
+      "skills": [
+        "ai/skills/express-scenarios"
+      ],
+      "commands": [
+        "ai/commands/express-test.md"
+      ],
+      "prompts": [
+        "ai/prompts/express-build-and-test.md",
+        "ai/prompts/express-scenarios-for-a-project.md"
+      ]
+    },
+    "features": [
+      "features/express.feature",
+      "features/express-runtimes.feature"
+    ],
+    "featuresSite": "cmd-express-project.sh ci-express --install --add-users --runtime docker"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@webship.co/workspace-plugin-api": "^1.0.13",
+    "typescript": "^5.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": []
+}
