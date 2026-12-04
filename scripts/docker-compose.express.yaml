@@ -1,0 +1,33 @@
+# An Express app of this project: Node 24's official image (pinned by digest in .env), the project mounted, the app's
+# packages installed in app/node_modules at the first start (npm ci with a lock file), then the app's start command
+# (../.webship-express/start) as the main process under an init, so a stop reaches it; in production mode. It runs as
+# the project's own user, so what it writes in the project is the project's. Written by the Express builder of the
+# workspace (the plugin's docker-compose.express.yaml); build again rather than editing by hand.
+services:
+  # The project's own web container steps aside from the project's address, which the router sends to the app.
+  web:
+    environment:
+      - HTTP_EXPOSE=8093:80,8025:8025
+      - HTTPS_EXPOSE=8457:80,8026:8025
+  express:
+    image: "${EXPRESS_NODE_IMAGE}"
+    container_name: ddev-${DDEV_SITENAME}-express
+    labels:
+      com.ddev.site-name: ${DDEV_SITENAME}
+      com.ddev.approot: ${DDEV_APPROOT}
+    restart: "no"
+    init: true
+    user: "${DDEV_UID}:${DDEV_GID}"
+    expose:
+      - "3000"
+    volumes:
+      - ${DDEV_APPROOT}:/var/www/html
+    working_dir: /var/www/html/app
+    command: ["sh", "-c", "export HOME=/tmp npm_config_cache=/tmp/.npm npm_config_update_notifier=false && { [ -d node_modules ] || { if [ -f package-lock.json ] ; then npm ci --omit=dev --no-audit --no-fund ; else npm install --omit=dev --no-audit --no-fund ; fi ; } ; } && exec $$(cat ../.webship-express/start)"]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      SESSION_SECRET_FILE: /var/www/html/.webship-express/session-secret
+      VIRTUAL_HOST: ${DDEV_HOSTNAME}
+      HTTP_EXPOSE: "80:3000"
+      HTTPS_EXPOSE: "443:3000"
