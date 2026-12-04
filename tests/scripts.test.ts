@@ -132,6 +132,15 @@ test('a new demo app on DDEV: the pack\'s demo, its packages pinned to the line,
   assert.match(r.calls, /ddev config --project-type=generic --webserver-type=generic --docroot= --project-name=app2 --omit-containers=db --auto/);
   assert.match(r.calls, /ddev start -y/);
   assert.match(r.stdout, /webship-tester[\s\S]*made\./);
+  // Every DDEV start of the demo says how to register its accounts again (they are kept in memory).
+  const mark = fs.readFileSync(path.join(dir, '.ddev', 'config.express.yaml'), 'utf8');
+  assert.match(mark, /^hooks:\n  post-start:\n    - exec-host: 'echo "The demo app starts with no accounts \(they are kept in memory\): run cmd-tools-add-users\.sh app2 express, or build with --add-users, to register them again\."'$/m);
+  // The mark is a DDEV config file: it must stay YAML a parser reads.
+  // (Where Python has a YAML parser: CI's runners and the workspace's machines do.)
+  if (spawnSync('python3', ['-c', 'import yaml']).status === 0) {
+    const yaml = spawnSync('python3', ['-c', 'import sys, yaml; d = yaml.safe_load(open(sys.argv[1])); print(d["hooks"]["post-start"][0]["exec-host"])', path.join(dir, '.ddev', 'config.express.yaml')], { encoding: 'utf8' });
+    assert.match(yaml.stdout, /^echo "The demo app starts with no accounts/, yaml.stderr);
+  }
 });
 
 test('an app of your own: its repository, --start required, a plain command only', () => {
@@ -145,6 +154,7 @@ test('an app of your own: its repository, --start required, a plain command only
   r = bash('express_build', { WORKSPACE_SCRIPTS: scripts, WORKSPACE_ROOT: root, doc_name: 'dev', PROJECT_NAME: 'app3', SOURCE: 'https://example.org/app.git', START: 'node server.js' });
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
   assert.strictEqual(fs.readFileSync(path.join(root, 'dev', 'app3', '.webship-express', 'start'), 'utf8').trim(), 'node server.js');
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'dev', 'app3', '.ddev', 'config.express.yaml'), 'utf8'), /hooks:/, 'an app of its own keeps its accounts its own way');
   assert.ok(!fs.existsSync(path.join(root, 'dev', 'app3', 'app', '.git')));
 });
 

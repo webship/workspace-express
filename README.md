@@ -15,7 +15,8 @@ Nothing of Node.js or npm runs on the machine.
 - **Its server is the app itself:** node, the container's main process under an init, in production mode, so a stop
   reaches it and Express's error handler shows no stack trace. It listens on `PORT` (3000).
 - **The demo app** is the step pack's own small app (MIT), placed with the plugin: accounts (kept in memory while it
-  runs), Express's own refusal pages, static files and a session. Its packages are the line's exact versions (5.3.0,
+  runs), Express's own refusal pages, static files and a session cookie that is Secure behind a TLS proxy (`trust
+  proxy` and `secure: 'auto'`: DDEV's router) and not on plain http. Its packages are the line's exact versions (5.3.0,
   the latest, or 4.22.3 with `--line`, with express-session 1.19.0), and its session secret is made by the builder
   into a file only you can read (`.webship-express/session-secret`), never in the code.
 - **An app of your own** comes from its repository (`--source`, `--ref`, `--path`, the folder of its `package.json`),
@@ -150,7 +151,8 @@ anything is made.
 | `webship-tester`, `webship-other` | `--add-users`, or `cmd-tools-add-users.sh <name> express`: the demo app's own register form, with the workspace's password |
 
 The demo keeps its accounts in memory while it runs: a restart forgets them, and the step pack's Background registers
-them again. `cmd-tools-cancel-users.sh <name> express` says the demo has no way to stop an account.
+them again. On DDEV every start of the demo says so, with the command that registers them again
+(`cmd-tools-add-users.sh <name> express`); on the other runtimes the app's own log says it at its start. `cmd-tools-cancel-users.sh <name> express` says the demo has no way to stop an account.
 
 ## The AI items
 

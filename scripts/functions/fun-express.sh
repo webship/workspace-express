@@ -119,7 +119,7 @@ function express_write_own() {
 }
 
 function express_write_ddev_config() {
-  local project_path="$1" made="$2" from="${WORKSPACE_SCRIPTS}/plugins/express" ;
+  local project_path="$1" made="$2" demo="${3:-no}" from="${WORKSPACE_SCRIPTS}/plugins/express" ;
   if [ ! -f "${from}/docker-compose.express.yaml" ] ; then
     echo "docker-compose.express.yaml is not in ${from}: install the plugin (plugins.sh --install express)." ;
     return 1 ;
@@ -130,6 +130,12 @@ function express_write_ddev_config() {
   printf '%s\n' "# An Express app in this project: its service (docker-compose.express.yaml), Node's image in .env, the app in" \
     "# ../${EXPRESS_APP}/, the builder's files in ../${EXPRESS_OWN}/. Written by the Express builder of the workspace; build again" \
     "# rather than editing by hand." "# app: ${made}" > "${project_path}/.ddev/config.express.yaml" ;
+  # The demo keeps its accounts in memory: every start begins with none, so every start says how to make them again.
+  if [ "${demo}" = yes ] ; then
+    printf '%s\n' 'hooks:' '  post-start:' \
+      "    - exec-host: 'echo \"The demo app starts with no accounts (they are kept in memory): run cmd-tools-add-users.sh $(basename "${project_path}") express, or build with --add-users, to register them again.\"'" \
+      >> "${project_path}/.ddev/config.express.yaml" ;
+  fi
 }
 
 function express_runtime_config() {
@@ -200,7 +206,7 @@ function express_build() {
   base_url="$(express_url)" ;
   express_write_own "${project_path}" "${line}" "${start}" || exit 1 ;
   if [ "${runtime}" == 'ddev' ] ; then
-    express_write_ddev_config "${project_path}" "${made}" || exit 1 ;
+    express_write_ddev_config "${project_path}" "${made}" "${demo}" || exit 1 ;
   else
     express_runtime_config || { echo "The app's stack could not be written through the runtime layer." ; exit 1 ; } ;
   fi
