@@ -1,0 +1,15 @@
+{
+  "--install --add-users` from a sites folder (dev, test, sandboxes, demos), at https://": "--install --add-users` من مجلد مواقع (dev وtest وsandboxes وdemos)، على https://",
+  "` sets up webship-js with the step pack @webship-js/express-steps on such an app: its steps sign in through": "` يُعدّ webship-js مع حزمة الخطوات @webship-js/express-steps على تطبيق كهذا: تسجّل خطواتها الدخول عبر",
+  "`bash cmd-tools-testing.sh": "`bash cmd-tools-testing.sh",
+  "Hello from the Webship demo": "مرحبًا من عرض Webship التجريبي",
+  "Password": "كلمة المرور",
+  "Register": "التسجيل",
+  "Sign in": "تسجيل الدخول",
+  "Sign out": "تسجيل الخروج",
+  "User name": "اسم المستخدم",
+  "Webship demo": "عرض Webship التجريبي",
+  "with `bash cmd-express-project.sh": "باستخدام `bash cmd-express-project.sh",
+  "Your account": "حسابك",
+  "Express": "Express"
+}

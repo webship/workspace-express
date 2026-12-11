@@ -1,0 +1,14 @@
+[
+  "--install --add-users` from a sites folder (dev, test, sandboxes, demos), at https://",
+  "` sets up webship-js with the step pack @webship-js/express-steps on such an app: its steps sign in through",
+  "`bash cmd-tools-testing.sh",
+  "Hello from the Webship demo",
+  "Password",
+  "Register",
+  "Sign in",
+  "Sign out",
+  "User name",
+  "Webship demo",
+  "with `bash cmd-express-project.sh",
+  "Your account"
+]
